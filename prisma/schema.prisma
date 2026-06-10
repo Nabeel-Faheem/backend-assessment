@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite" // Assessment/local development only. Use PostgreSQL or MySQL for production web apps.
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         String   @default("CLIENT")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tasks          Task[]
+  createdInvites Invite[] @relation("InvitesCreatedByAdmin")
+
+  @@index([role])
+}
+
+model Invite {
+  id               String    @id @default(cuid())
+  email            String
+  tokenHash        String    @unique
+  role             String    @default("CLIENT")
+  status           String    @default("PENDING")
+  expiresAt        DateTime
+  acceptedAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  createdByAdminId String
+
+  createdByAdmin User @relation("InvitesCreatedByAdmin", fields: [createdByAdminId], references: [id], onDelete: Cascade)
+
+  @@index([email])
+  @@index([status])
+  @@index([expiresAt])
+  @@index([createdByAdminId])
+}
+
+model Task {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  status      String   @default("PENDING")
+  deletedAt   DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  userId      String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@index([deletedAt])
+  @@index([createdAt])
+}

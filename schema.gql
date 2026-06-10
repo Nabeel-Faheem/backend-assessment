@@ -1,0 +1,150 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type AuthPayload {
+  accessToken: String!
+  user: User!
+}
+
+input CreateInviteInput {
+  email: String!
+  role: UserRole! = CLIENT
+}
+
+input CreateTaskInput {
+  description: String
+  title: String!
+  userId: ID
+}
+
+type CursorPageInfo {
+  hasNextPage: Boolean!
+  limit: Int!
+  nextCursor: String
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type Invite {
+  acceptedAt: DateTime
+  createdAt: DateTime!
+  createdByAdminId: ID!
+  email: String!
+  expiresAt: DateTime!
+  id: ID!
+  role: UserRole!
+  status: InviteStatus!
+  updatedAt: DateTime!
+}
+
+enum InviteStatus {
+  ACCEPTED
+  PENDING
+}
+
+type InviteTokenPayload {
+  invite: Invite!
+  token: String!
+}
+
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+type Mutation {
+  createTask(input: CreateTaskInput!): Task!
+  deleteTask(id: ID!): Task!
+  login(input: LoginInput!): AuthPayload!
+  resendInvite(inviteId: ID!): InviteTokenPayload!
+  sendInvite(input: CreateInviteInput!): InviteTokenPayload!
+  signup(input: SignupInput!): AuthPayload!
+  updateTask(input: UpdateTaskInput!): Task!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  limit: Int!
+  offset: Int!
+  total: Int!
+}
+
+type Query {
+  invites: [Invite!]!
+  me: User!
+  task(id: ID!): Task!
+  tasks(filter: TaskFilterInput): TaskConnection!
+  tasksByCursor(filter: TaskCursorFilterInput): TaskCursorConnection!
+  users: [User!]!
+}
+
+input SignupInput {
+  email: String!
+  inviteToken: String!
+  password: String!
+}
+
+type Task {
+  createdAt: DateTime!
+  deletedAt: DateTime
+  description: String
+  id: ID!
+  status: TaskStatus!
+  title: String!
+  updatedAt: DateTime!
+  user: User!
+  userId: ID!
+}
+
+type TaskConnection {
+  items: [Task!]!
+  pageInfo: PageInfo!
+}
+
+type TaskCursorConnection {
+  items: [Task!]!
+  pageInfo: CursorPageInfo!
+}
+
+input TaskCursorFilterInput {
+  cursor: ID
+  limit: Int! = 10
+  status: TaskStatus
+  userId: ID
+}
+
+input TaskFilterInput {
+  limit: Int! = 10
+  offset: Int! = 0
+  status: TaskStatus
+  userId: ID
+}
+
+enum TaskStatus {
+  COMPLETED
+  PENDING
+}
+
+input UpdateTaskInput {
+  description: String
+  id: ID!
+  status: TaskStatus
+  title: String
+}
+
+type User {
+  createdAt: DateTime!
+  email: String!
+  id: ID!
+  role: UserRole!
+  updatedAt: DateTime!
+}
+
+enum UserRole {
+  ADMIN
+  CLIENT
+}
